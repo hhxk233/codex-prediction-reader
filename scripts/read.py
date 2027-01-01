@@ -147,6 +147,12 @@ def locate(img, scale):
 
 def ocr(img):
     gray = img.convert("L")
+    # Excess whitespace can make Windows OCR drop a short question entirely.
+    bounds = gray.point(lambda p: 255 if p < 235 else 0).getbbox()
+    if bounds:
+        left, top, right, bottom = bounds
+        gray = gray.crop((max(0, left-12), max(0, top-14),
+                          min(gray.width, right+14), min(gray.height, bottom+14)))
     minimum = max(0, min(gray.getextrema()[0], 205) - 5)
     gray = gray.point(lambda p: min(255, max(0, (p-minimum)*255/(251-minimum))))
     factor = min(1.5, 2800 / gray.width)
